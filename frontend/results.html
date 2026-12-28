@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172431">
+  <title>Infera AI | Results</title>
+  <link rel="stylesheet" href="{{ url_for('stylesheet') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('homepage') }}">
+        <img class="brand-mark" src="{{ url_for('frontend_asset', filename='infera-logo.png') }}" alt="">
+        <span class="brand-copy"><strong>Infera AI</strong><span>Investigation reasoning</span></span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a class="nav-pill active" href="#results" aria-current="page">Results</a>
+        <a class="nav-pill" href="#case-summary">Incident details</a>
+        <a class="nav-pill" href="{{ url_for('homepage') }}#cases">Example case</a>
+        <a class="nav-pill nav-pill-strong" href="{{ url_for('homepage') }}">New investigation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="workspace results-workspace">
+    <div class="page-status">
+      <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Assessment from SWI-Prolog</span>
+      <span class="status-note">This investigation is not saved.</span>
+    </div>
+    <section class="result-intro" id="results" aria-labelledby="result-title">
+      <p class="eyebrow gold-eyebrow">Your investigation <span>/</span> Results</p>
+      <h1 id="result-title">Review the<br><em>reasoning.</em></h1>
+      <p class="intro-copy">Prolog assessed {{ results|length }} suspect{{ '' if results|length == 1 else 's' }} using the details you entered. See which conditions were met, which were not, and where more information is needed.</p>
+    </section>
+
+    <section class="case-summary" id="case-summary" aria-labelledby="case-summary-heading">
+      <div class="summary-heading">
+        <div>
+          <p class="eyebrow">Incident details</p>
+          <h2 id="case-summary-heading">{{ crime_types[crime.crime_type] }}</h2>
+        </div>
+        <span class="summary-tag">Not saved</span>
+      </div>
+      <dl class="case-details">
+        <div><dt>Location</dt><dd>{{ crime.location }}</dd></div>
+        <div><dt>Date and time</dt><dd>{{ crime.date_time.replace('T', ' ') }}</dd></div>
+        <div><dt>Item involved</dt><dd>{{ "Heavy metal bar" if crime.weapon|lower == "crowbar" else (crime.weapon if crime.weapon else 'Not specified') }}</dd></div>
+      </dl>
+      {% if not crime.weapon %}
+      <p class="context-note">No item was named, so Prolog cannot assess access to it. A Yes response is treated as unknown.</p>
+      {% endif %}
+    </section>
+
+    <section class="suspect-results" aria-label="Results for each suspect">
+      {% for result in results %}
+      <article class="result-card" aria-labelledby="result-suspect-{{ loop.index }}">
+        <div class="result-card-header">
+          <div class="result-person">
+            <span class="result-number">{{ "%02d"|format(loop.index) }}</span>
+            <div>
+              <p class="eyebrow">Assessment</p>
+              <h2 id="result-suspect-{{ loop.index }}">{{ result.name }}</h2>
+            </div>
+          </div>
+          <span class="assessment-badge assessment-{{ result.assessment }}">{{ assessment_labels[result.assessment] }}</span>
+        </div>
+
+        <div class="status-grid" aria-label="Rule assessment details">
+          <div class="status-cell">
+            <span>Possible reason</span>
+            <strong class="status-{{ result.motive }}">{{ status_labels[result.motive] }}</strong>
+          </div>
+          <div class="status-cell">
+            <span>Access to the required item</span>
+            <strong class="status-{{ result.means }}">{{ status_labels[result.means] }}</strong>
+          </div>
+          <div class="status-cell">
+            <span>Presence at the location</span>
+            <strong class="status-{{ result.opportunity }}">{{ status_labels[result.opportunity] }}</strong>
+          </div>
+          <div class="status-cell">
+            <span>Whereabouts at the time</span>
+            <strong class="status-{{ result.alibi }}">{{ status_labels[result.alibi] }}</strong>
+          </div>
+        </div>
+
+        <section class="fuzzy-result" aria-label="Fuzzy score and contributing rules">
+          <div class="fuzzy-result-heading">
+            <div>
+              <p class="eyebrow">Separate fuzzy assessment</p>
+              <h3>Fuzzy suspicion score</h3>
+            </div>
+            {% if result.fuzzy.status == "scored" %}
+            <div class="fuzzy-score-badge fuzzy-{{ result.fuzzy.label|lower }}">
+              <strong>{{ "%.1f"|format(result.fuzzy.score) }} / 100</strong>
+              <span>{{ result.fuzzy.label }}</span>
+            </div>
+            {% else %}
+            <div class="fuzzy-score-badge fuzzy-unknown">
+              <strong>Not scored</strong>
+              <span>Ratings incomplete</span>
+            </div>
+            {% endif %}
+          </div>
+          {% if result.fuzzy.status == "scored" %}
+          <p class="fuzzy-explanation">These fuzzy rules contributed to the score. The activation value shows how strongly each rule applied. Low is below 40, Medium is 40 to below 70, and High is 70 or above.</p>
+          <ul class="fuzzy-rule-list">
+            {% for rule in result.fuzzy.rules_fired %}
+            <li>{{ rule.name }} <span>Activation {{ "%.2f"|format(rule.activation) }}</span></li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="fuzzy-explanation">No fuzzy score is calculated because these ratings are unknown: {{ result.fuzzy.missing_inputs|join(", ") }}. Unknown ratings are not treated as zero.</p>
+          {% endif %}
+          <p class="fuzzy-disclaimer">This educational score is not proof of guilt and does not replace the rule assessment.</p>
+        </section>
+
+        <div class="reasoning-panel">
+          <div class="reasoning-title">
+            <span class="reasoning-icon" aria-hidden="true">IF</span>
+            <div>
+              <p class="eyebrow">Prolog's explanation</p>
+              <h3>How this result was reached</h3>
+            </div>
+          </div>
+          <p class="explanation-text">{{ result.explanation }}</p>
+          <div class="condition-columns">
+            <div>
+              <h4>Conditions met</h4>
+              {% if result.satisfied_conditions %}
+              <ul class="condition-list satisfied-list">{% for condition in result.satisfied_conditions %}<li>{{ condition }}</li>{% endfor %}</ul>
+              {% else %}<p class="empty-condition">No conditions have been confirmed as met.</p>{% endif %}
+            </div>
+            <div>
+              <h4>Unknown or not met</h4>
+              {% if result.missing_conditions or result.not_satisfied_conditions %}
+              <ul class="condition-list">
+                {% for condition in result.missing_conditions %}<li>{{ condition }} - unknown</li>{% endfor %}
+                {% for condition in result.not_satisfied_conditions %}<li>{{ condition }} - not satisfied</li>{% endfor %}
+              </ul>
+              {% else %}<p class="empty-condition">No missing or unmet positive conditions.</p>{% endif %}
+            </div>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+
+    <aside class="reasoning-notice" aria-label="Decision support notice">
+      <span class="notice-symbol" aria-hidden="true">i</span>
+      <p><strong>Keep the result in context</strong> A rule match or fuzzy score is not proof of guilt, a conviction, or a legal decision. If whereabouts were not confirmed, Prolog could not establish them from these details. That does not prove where the person was. Unknown details remain unknown.</p>
+    </aside>
+
+    <section class="results-actions">
+      <div>
+        <p class="eyebrow">Continue</p>
+        <h2>Review another investigation</h2>
+        <p>Start again with a new set of details. This request is not saved.</p>
+      </div>
+      <a class="primary-button link-button" href="{{ url_for('homepage') }}">Start a new investigation <span aria-hidden="true">&gt;</span></a>
+    </section>
+
+    <footer class="page-footer">
+      <span>Infera AI | University KRR project</span>
+      <a href="{{ url_for('homepage') }}#about">About Infera AI</a>
+    </footer>
+  </main>
+</body>
+</html>

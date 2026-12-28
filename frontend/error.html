@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172431">
+  <title>Infera AI | Results unavailable</title>
+  <link rel="stylesheet" href="{{ url_for('stylesheet') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner error-header">
+      <a class="brand" href="{{ url_for('homepage') }}">
+        <img class="brand-mark" src="{{ url_for('frontend_asset', filename='infera-logo.png') }}" alt="">
+        <span class="brand-copy"><strong>Infera AI</strong><span>Investigation reasoning</span></span>
+      </a>
+    </div>
+  </header>
+  <main class="error-page">
+    <section class="error-card" role="alert">
+      <p class="eyebrow">We couldn't complete the assessment</p>
+      <h1>Results are not available yet.</h1>
+      <p>SWI-Prolog did not return a result, so no assessment is shown. Check that it is available on this computer, then try again. Your investigation details are not saved.</p>
+      <a class="primary-button link-button" href="{{ url_for('homepage') }}">Back to the investigation form <span aria-hidden="true">&gt;</span></a>
+    </section>
+  </main>
+</body>
+</html>

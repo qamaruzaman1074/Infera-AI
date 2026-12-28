@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172431">
+  <title>Infera AI | New investigation</title>
+  <link rel="stylesheet" href="{{ url_for('stylesheet') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('homepage') }}">
+        <img class="brand-mark" src="{{ url_for('frontend_asset', filename='infera-logo.png') }}" alt="">
+        <span class="brand-copy">
+          <strong>Infera AI</strong>
+          <span>Investigation reasoning</span>
+        </span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a class="nav-pill" href="#investigation">New investigation</a>
+        <a class="nav-pill" href="#cases">Example case</a>
+        <a class="nav-pill" href="#how-it-works">How it works</a>
+        <a class="nav-pill" href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="page-status">
+      <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Reasoning by SWI-Prolog</span>
+      <span class="status-note">No account needed. Your investigation is not saved.</span>
+    </div>
+
+    <section class="intro" id="investigation" aria-labelledby="page-title">
+      <div class="intro-main">
+        <p class="eyebrow gold-eyebrow">Infera AI <span>/</span> New analysis</p>
+        <h1 id="page-title">Explore the facts.<br><em>Understand the reasoning.</em></h1>
+        <p class="intro-copy">Enter the details of an incident and its suspects. Infera AI examines the information using logical rules and explains how each person's details compare with the investigation criteria.</p>
+        <div class="workflow" aria-label="Investigation steps">
+          <span><b>01</b> Describe the incident</span>
+          <i aria-hidden="true"></i>
+          <span><b>02</b> Add suspect information</span>
+          <i aria-hidden="true"></i>
+          <span><b>03</b> Review the results</span>
+        </div>
+      </div>
+      <aside class="rule-card" aria-label="How a suspect is assessed">
+        <span class="rule-card-mark" aria-hidden="true">IF</span>
+        <p class="eyebrow">What the rule checks</p>
+        <h2>Each condition matters.</h2>
+        <p>A possible reason, access to the required item, and presence at the location. Confirmed whereabouts prevent a match.</p>
+        <span class="rule-card-foot">A match is not a finding of guilt.</span>
+      </aside>
+    </section>
+
+    {% if errors %}
+    <section class="message-panel error-panel" role="alert" aria-labelledby="form-errors-title">
+      <h2 id="form-errors-title">Please check these details</h2>
+      <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+
+    <form class="investigation-form" action="{{ url_for('analyze') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="suspect_count" value="{{ suspects|length }}">
+
+      <section class="form-section" aria-labelledby="crime-heading">
+        <div class="section-heading">
+          <span class="step-number">01</span>
+          <div>
+            <p class="eyebrow">The incident</p>
+            <h2 id="crime-heading">Crime details</h2>
+            <p class="section-copy">Add the details you know about the incident.</p>
+          </div>
+        </div>
+        <div class="field-grid crime-grid">
+          <div class="field">
+            <label for="crime-type">Crime type</label>
+            <select id="crime-type" name="crime_type" required>
+              <option value="">Choose a crime type</option>
+              {% for value, label in crime_types.items() %}
+              <option value="{{ value }}" {% if crime.crime_type == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="crime-location">Crime location</label>
+            <input id="crime-location" name="location" type="text" maxlength="200" value="{{ crime.location }}" placeholder="e.g. Model Town, Lahore" required>
+          </div>
+          <fieldset class="date-time-group">
+            <legend>When it happened</legend>
+            <div class="date-time-controls">
+              <div class="field">
+                <label for="crime-date">Date</label>
+                <input id="crime-date" name="crime_date" type="date" value="{{ crime.date }}" required>
+              </div>
+              <div class="field">
+                <label for="crime-time">Approximate time</label>
+                <input id="crime-time" name="crime_time" type="time" step="60" value="{{ crime.time }}" required>
+              </div>
+            </div>
+            <small>Use the local date and time at the scene.</small>
+          </fieldset>
+          <div class="field weapon-field">
+            <label for="crime-weapon">Item involved <span class="optional">(optional)</span></label>
+            <input id="crime-weapon" name="weapon" type="text" maxlength="120" value="{{ crime.weapon }}" placeholder="e.g. heavy metal bar">
+            <small>Access to the item can only be assessed when you name it here.</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section suspects-section" aria-labelledby="suspects-heading">
+        <div class="section-heading">
+          <span class="step-number">02</span>
+          <div>
+            <p class="eyebrow">Who was involved?</p>
+            <h2 id="suspects-heading">Suspect information</h2>
+            <p class="section-copy">Add the people you want to assess. Choose Unknown when a detail has not been established. The Yes/No/Unknown answers drive the rule assessment; the separate ratings are used for the fuzzy score.</p>
+          </div>
+        </div>
+
+        <div class="suspect-list">
+          {% for suspect in suspects %}
+          <fieldset class="suspect-card">
+            <legend><span class="suspect-number">Suspect {{ loop.index }}</span></legend>
+            <div class="suspect-fields">
+              <div class="field suspect-name-field">
+                <label for="suspect-name-{{ loop.index0 }}">Suspect name or identifier</label>
+                <input id="suspect-name-{{ loop.index0 }}" name="suspect_name[{{ loop.index0 }}]" type="text" maxlength="120" value="{{ suspect.name }}" placeholder="e.g. Suspect A" required>
+              </div>
+              <div class="field">
+                <label for="motive-{{ loop.index0 }}">Did the person have a possible reason?</label>
+                <select id="motive-{{ loop.index0 }}" name="motive[{{ loop.index0 }}]" required>
+                  {% for option in factor_options %}
+                  <option value="{{ option }}" {% if suspect.motive == option %}selected{% endif %}>{{ status_labels[option] }}</option>
+                  {% endfor %}
+                </select>
+                <small>This Yes, No, or Unknown answer is used for the rule assessment.</small>
+              </div>
+              <div class="field">
+                <label for="means-{{ loop.index0 }}">Did the person have access to the item involved?</label>
+                <select id="means-{{ loop.index0 }}" name="means[{{ loop.index0 }}]" required>
+                  {% for option in factor_options %}
+                  <option value="{{ option }}" {% if suspect.means == option %}selected{% endif %}>{{ status_labels[option] }}</option>
+                  {% endfor %}
+                </select>
+                <small>This Yes, No, or Unknown answer is used for the rule assessment.</small>
+              </div>
+              <div class="field">
+                <label for="opportunity-{{ loop.index0 }}">Was the person at the location when it happened?</label>
+                <select id="opportunity-{{ loop.index0 }}" name="opportunity[{{ loop.index0 }}]" required>
+                  {% for option in factor_options %}
+                  <option value="{{ option }}" {% if suspect.opportunity == option %}selected{% endif %}>{{ status_labels[option] }}</option>
+                  {% endfor %}
+                </select>
+                <small>This Yes, No, or Unknown answer is used for the rule assessment.</small>
+              </div>
+              <div class="field">
+                <label for="alibi-{{ loop.index0 }}">Whereabouts at the time</label>
+                <select id="alibi-{{ loop.index0 }}" name="alibi[{{ loop.index0 }}]" required>
+                  {% for option in alibi_options %}
+                  <option value="{{ option }}" {% if suspect.alibi == option %}selected{% endif %}>{{ status_labels[option] }}</option>
+                  {% endfor %}
+                </select>
+                <small>Only choose Confirmed when reliable information supports it.</small>
+              </div>
+            </div>
+            <fieldset class="fuzzy-section">
+              <legend>Fuzzy ratings from 0 to 10</legend>
+              <p class="fuzzy-intro">Rate how strongly each detail is supported. Leave a rating blank when it is unknown. A score is shown only when all four ratings are provided.</p>
+              <div class="fuzzy-fields">
+                <div class="field">
+                  <label for="fuzzy-motive-{{ loop.index0 }}">Possible reason strength</label>
+                  <input id="fuzzy-motive-{{ loop.index0 }}" name="fuzzy_motive_strength[{{ loop.index0 }}]" type="number" min="0" max="10" step="0.1" value="{{ suspect.fuzzy.motive_strength }}" placeholder="Unknown">
+                  <small>0 means little support, 10 means strong support.</small>
+                </div>
+                <div class="field">
+                  <label for="fuzzy-access-{{ loop.index0 }}">Access to the item</label>
+                  <input id="fuzzy-access-{{ loop.index0 }}" name="fuzzy_access_strength[{{ loop.index0 }}]" type="number" min="0" max="10" step="0.1" value="{{ suspect.fuzzy.access_strength }}" placeholder="Unknown">
+                  <small>Rate the evidence of access to the item involved.</small>
+                </div>
+                <div class="field">
+                  <label for="fuzzy-presence-{{ loop.index0 }}">Evidence of presence at the location</label>
+                  <input id="fuzzy-presence-{{ loop.index0 }}" name="fuzzy_presence_strength[{{ loop.index0 }}]" type="number" min="0" max="10" step="0.1" value="{{ suspect.fuzzy.presence_strength }}" placeholder="Unknown">
+                  <small>Rate how strongly the person is placed there.</small>
+                </div>
+                <div class="field">
+                  <label for="fuzzy-whereabouts-{{ loop.index0 }}">Confirmation of whereabouts</label>
+                  <input id="fuzzy-whereabouts-{{ loop.index0 }}" name="fuzzy_whereabouts_strength[{{ loop.index0 }}]" type="number" min="0" max="10" step="0.1" value="{{ suspect.fuzzy.whereabouts_strength }}" placeholder="Unknown">
+                  <small>0 means unconfirmed, 10 means strongly confirmed.</small>
+                </div>
+              </div>
+            </fieldset>
+            <p class="fuzzy-disclaimer">The fuzzy score is separate from the rule assessment. It is an educational estimate, not proof of guilt.</p>
+            {% if suspects|length > 1 %}
+            <button class="remove-suspect" type="submit" name="remove_index" value="{{ loop.index0 }}" formaction="{{ url_for('edit_suspects') }}" formmethod="post" formnovalidate>Remove this suspect</button>
+            {% endif %}
+          </fieldset>
+          {% endfor %}
+        </div>
+
+        <button class="add-suspect" type="submit" name="action" value="add" formaction="{{ url_for('edit_suspects') }}" formmethod="post" formnovalidate>
+          <span aria-hidden="true">+</span> Add another suspect
+        </button>
+      </section>
+
+      <section class="submission-panel" aria-labelledby="assessment-heading">
+        <div>
+          <p class="eyebrow">03 / Review the results</p>
+          <h2 id="assessment-heading">Let's review what the information tells us.</h2>
+          <p>Prolog checks each suspect against the investigation rules and shows which conditions are met, unknown, or not met.</p>
+        </div>
+        <button class="primary-button" type="submit">
+          Analyze investigation <span aria-hidden="true">&gt;</span>
+        </button>
+      </section>
+    </form>
+
+    <aside class="reasoning-notice" aria-label="Decision support notice">
+      <span class="notice-symbol" aria-hidden="true">i</span>
+      <p><strong>Important</strong> A match means the details you entered meet the rule. It is not proof of guilt or a legal decision. Missing or unconfirmed whereabouts do not prove where a person was.</p>
+    </aside>
+
+    <section class="case-library" id="cases" aria-labelledby="case-library-heading">
+      <div class="section-title-row">
+        <div>
+          <p class="eyebrow gold-eyebrow">A fictional example</p>
+          <h2 id="case-library-heading">Explore an example investigation</h2>
+          <p class="section-copy">This fictional case comes from Prolog's stored facts and rules. Its results are separate from your investigation.</p>
+        </div>
+        <span class="source-badge"><span class="live-dot" aria-hidden="true"></span>Computed by SWI-Prolog</span>
+      </div>
+
+      {% if fixture %}
+      <article class="fixture-card">
+        <div class="fixture-heading">
+          <div>
+            <p class="eyebrow">Case {{ fixture.case.case_id }}</p>
+            <h3>{{ crime_types[fixture.case.crime_type] }} - {{ fixture.case.location }}</h3>
+          </div>
+          <span class="fixture-readonly">Fictional example</span>
+        </div>
+        <dl class="fixture-details">
+          <div><dt>Victim</dt><dd>{{ fixture.case.victim }}</dd></div>
+          <div><dt>Date and time</dt><dd>{{ "%04d-%02d-%02d %02d:%02d"|format(fixture.case.date_time.year, fixture.case.date_time.month, fixture.case.date_time.day, fixture.case.date_time.hour, fixture.case.date_time.minute) }} {{ fixture.case.time_zone }}</dd></div>
+          <div><dt>Item involved</dt><dd>{{ "Heavy metal bar" if fixture.case.weapon|lower == "crowbar" else fixture.case.weapon }}</dd></div>
+          <div><dt>Location</dt><dd>{{ fixture.case.location }}</dd></div>
+        </dl>
+        <div class="table-scroll" role="region" aria-label="Bundled case suspect results" tabindex="0">
+          <table class="case-results-table">
+            <thead>
+              <tr>
+                <th scope="col">Suspect</th>
+                <th scope="col">Possible reason</th>
+                <th scope="col">Access to the required item</th>
+                <th scope="col">Presence at the location</th>
+                <th scope="col">Whereabouts at the time</th>
+                <th scope="col">Rule assessment and explanation</th>
+                <th scope="col">Fuzzy score and contributing rules</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for result in fixture.results %}
+              <tr>
+                <th scope="row">{{ result.name }}</th>
+                <td><span class="table-status status-{{ result.motive }}">{{ status_labels[result.motive] }}</span></td>
+                <td><span class="table-status status-{{ result.means }}">{{ status_labels[result.means] }}</span></td>
+                <td><span class="table-status status-{{ result.opportunity }}">{{ status_labels[result.opportunity] }}</span></td>
+                <td><span class="table-status status-{{ result.alibi }}">{{ status_labels[result.alibi] }}</span></td>
+                <td>
+                  <span class="assessment-badge assessment-{{ result.assessment }}">{{ assessment_labels[result.assessment] }}</span>
+                  <p class="table-explanation">{{ result.explanation }}</p>
+                </td>
+                <td>
+                  {% if result.fuzzy.status == "scored" %}
+                  <strong class="fuzzy-table-score">{{ "%.1f"|format(result.fuzzy.score) }} / 100 · {{ result.fuzzy.label }}</strong>
+                  <ul class="fuzzy-rule-list">{% for rule in result.fuzzy.rules_fired %}<li>{{ rule.name }} <span>({{ "%.2f"|format(rule.activation) }})</span></li>{% endfor %}</ul>
+                  {% else %}
+                  <span class="fuzzy-table-score">Not scored</span>
+                  <p class="table-explanation">Unknown: {{ result.fuzzy.missing_inputs|join(", ") }}.</p>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="fixture-footnote">The fuzzy ratings are illustrative teaching values, not evidence. Unknown details are not treated as false. A rule match is not proof of guilt or a legal conclusion.</p>
+      </article>
+      {% elif fixture_error %}
+      <p class="message-panel" role="status">{{ fixture_error }}</p>
+      {% endif %}
+    </section>
+
+    <section class="learning-section" id="how-it-works">
+      <div class="section-title-row">
+        <div>
+          <p class="eyebrow">A clear process</p>
+          <h2>How Infera AI reaches its results</h2>
+        </div>
+      </div>
+      <div class="learning-grid">
+        <article class="learning-card">
+          <span class="learning-index">01</span>
+          <h3>Your details</h3>
+          <p>Flask checks your entries and sends them to SWI-Prolog as facts for this investigation. The fictional example stays separate.</p>
+        </article>
+        <article class="learning-card">
+          <span class="learning-index">02</span>
+          <h3>Investigation rules</h3>
+          <p>For each suspect, Prolog checks for a possible reason, access to the required item, and presence at the location. Confirmed whereabouts prevent a match.</p>
+        </article>
+        <article class="learning-card">
+          <span class="learning-index">03</span>
+          <h3>Logical conclusion</h3>
+          <p>Prolog works backward from the rule to check which details support each condition. This is called backward chaining. Unknown details stay unknown.</p>
+        </article>
+        <article class="learning-card">
+          <span class="learning-index">04</span>
+          <h3>Explanation</h3>
+          <p>Prolog returns a result and shows which conditions were met, remain unknown, or were not met.</p>
+        </article>
+        <article class="learning-card fuzzy-learning-card">
+          <span class="learning-index">05</span>
+          <h3>Fuzzy score</h3>
+          <p>Optional ratings from 0 to 10 go through overlapping low, medium, and high groups. An AND rule uses its least-supported condition; an OR rule uses its strongest. Prolog combines the activated rules and averages their weighted output into a score from 0 to 100. All four ratings are needed, and unknown ratings are never counted as zero.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <p class="eyebrow">About the system</p>
+      <h2>What is Knowledge Representation and Reasoning?</h2>
+      <p>Infera AI is a university project that represents an investigation as stored facts and rules. Flask receives and checks your entries, then sends them to SWI-Prolog. Prolog uses backward chaining to see whether each suspect's details meet the rule: a possible reason, access to the required item, presence at the location, and no confirmed whereabouts elsewhere. Confirmed whereabouts prevent a match. Negation as failure (<code>\+</code>) means Prolog cannot establish confirmed whereabouts from the recorded details. It does not prove where the person was. Unknown details are not false, and a rule match is not proof of guilt or a legal conclusion. The separate fuzzy score uses optional 0-to-10 ratings and does not change the rule result.</p>
+    </section>
+
+    <footer class="page-footer">
+      <span>Infera AI | University KRR project</span>
+      <a href="#investigation">Return to the investigation form</a>
+    </footer>
+  </main>
+</body>
+</html>
