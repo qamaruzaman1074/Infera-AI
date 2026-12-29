@@ -1,29 +1,178 @@
 # Infera AI
 
-A university project that uses logical rules to check suspects in a fictional crime case. It does not predict or prove guilt.
+### Rule-Based Crime Investigation System
 
-## Features
-- Enter crime details and up to 10 suspects
-- Checks motive, weapon access, scene presence and alibi
-- Explains the reason for each result
-- Includes a sample burglary case
-- Treats unknown information separately from "no"
+\<p align="center">   \<strong>An Explainable AI-Based Suspect Analysis System\</strong> \</p>
 
-## Technologies
-- SWI-Prolog (facts and rules)
-- Python and Flask (web server)
-- HTML and CSS (frontend)
+\<p align="center">   \<a href="[https://github.com/qamaruzaman1074/Infera-AI](https://github.com/qamaruzaman1074/Infera-AI)">GitHub Repository\</a> \</p>
 
-## Project Structure
-- `backend/` - Flask app
-- `frontend/` - HTML, CSS and images
-- `prolog/` - facts, rules and explanations
+## 📌 Overview
 
-## How to Run
-1. Install Python and SWI-Prolog.
-2. Install the requirements: `pip install -r backend/requirements.txt`
-3. Start the app: `python backend/app.py`
-4. Open http://127.0.0.1:5000
+**Infera AI** is a university-level Artificial Intelligence project designed to analyze suspects in a fictional crime investigation using logical reasoning and predefined rules.
 
-## Disclaimer
-All people and events are fictional. Results are not legal findings.
+The system evaluates suspects based on crime-related factors such as motive, weapon access, presence at the crime scene, and alibi status. It uses SWI-Prolog to perform logical inference and Python Flask to provide a web-based interface.
+
+Unlike machine learning-based prediction systems, Infera AI focuses on transparent, explainable decision-making, allowing users to understand the logical reasons behind each result.
+
+## ✨ Key Features
+
+- **Crime Case Input:** Enter details of a fictional crime case.
+- **Suspect Management:** Add and evaluate up to 10 suspects.
+- **Logical Reasoning:** Evaluate suspects using predefined Prolog rules.
+- **Motive Analysis:** Check whether a suspect has a possible motive.
+- **Weapon Access Evaluation:** Analyze access to the suspected weapon.
+- **Crime Scene Presence:** Evaluate whether a suspect was present at the scene.
+- **Alibi Verification:** Consider available alibi information.
+- **Explainable Results:** Display the logical reasons behind each evaluation.
+- **Unknown Information Handling:** Distinguish unknown information from confirmed negative facts.
+- **Sample Burglary Case:** Includes a fictional case for demonstration.
+
+## 🧠 AI Approach
+
+Infera AI uses a **Rule-Based Expert System** approach.
+
+The system works through the following process:
+
+1. The user enters crime details and suspect information.
+2. The application represents the information as logical facts.
+3. SWI-Prolog applies predefined rules to evaluate the suspects.
+4. The system generates results based on the available information.
+5. The frontend displays the results with explanations.
+
+### Investigation Criteria
+
+| Criteria       | Description                                   |
+| -------------- | --------------------------------------------- |
+| Motive         | Evaluates whether a suspect may have a motive |
+| Weapon Access  | Checks access to the suspected weapon         |
+| Scene Presence | Evaluates presence at the crime scene         |
+| Alibi          | Considers available alibi information         |
+| Unknown Facts  | Handles missing information separately        |
+
+## 🛠️ Tech Stack
+
+| Technology | Purpose                                    |
+| ---------- | ------------------------------------------ |
+| SWI-Prolog | Logical facts, rules, and inference engine |
+| Python     | Backend logic                              |
+| Flask      | Web application framework                  |
+| HTML5      | Frontend structure                         |
+| CSS3       | User interface styling                     |
+
+## 📂 Project Structure
+
+```text
+Infera-AI/
+│
+├── backend/
+│   ├── app.py
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── HTML files
+│   ├── CSS files
+│   └── images/
+│
+├── prolog/
+│   ├── Facts
+│   ├── Rules
+│   └── Explanations
+│
+└── README.md
+```
+
+## 🚀 Installation and Setup
+
+### Prerequisites
+
+Ensure that the following are installed:
+
+- Python 3.x
+- SWI-Prolog
+- pip
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/qamaruzaman1074/Infera-AI.git
+```
+
+### 2. Navigate to the Project Directory
+
+```bash
+cd Infera-AI
+```
+
+### 3. Install Python Dependencies
+
+```bash
+pip install -r backend/requirements.txt
+```
+
+### 4. Install SWI-Prolog
+
+Download SWI-Prolog from the official website:
+
+[https://www.swi-prolog.org/](https://www.swi-prolog.org/)
+
+Make sure SWI-Prolog is installed and accessible on your system.
+
+### 5. Run the Application
+
+```bash
+python backend/app.py
+```
+
+### 6. Open the Application
+
+Visit the following URL in your browser:
+
+[http://127.0.0.1:5000](http://127.0.0.1:5000)
+
+## 💻 Usage
+
+1. Launch the Infera AI web application.
+2. Enter the details of the fictional crime case.
+3. Add the suspects involved in the investigation.
+4. Provide the relevant information for each suspect.
+5. Submit the case for analysis.
+6. Review the results and the explanations generated by the system.
+
+## 🎓 Academic Objectives
+
+This project demonstrates the practical implementation of:
+
+- Artificial Intelligence concepts
+- Knowledge representation
+- Logical inference
+- Rule-based expert systems
+- Explainable AI
+- Prolog and Python integration
+- Web-based AI applications
+
+## ⚠️ Disclaimer
+
+Infera AI is developed exclusively for educational and academic purposes.
+
+All suspects, individuals, and crime scenarios used in this project are fictional.
+
+The system does not predict or prove criminal guilt and does not provide legal findings. Its results are based solely on predefined logical rules and user-provided information.
+
+## 👨‍💻 Project Details
+
+| Field            | Details                                                            |
+| ---------------- | ------------------------------------------------------------------ |
+| Project Name     | Infera AI                                                          |
+| Project Type     | University Project                                                 |
+| Domain           | Artificial Intelligence                                            |
+| System Type      | Rule-Based Expert System                                           |
+| Backend          | Python + Flask                                                     |
+| Reasoning Engine | SWI-Prolog                                                         |
+| Repository       | [GitHub - Infera AI](https://github.com/qamaruzaman1074/Infera-AI) |
+
+---
+
+\<p align="center">
+&#x20; \<strong>Infera AI\</strong>\<br>
+&#x20; Explainable Reasoning for Fictional Crime Investigation
+\</p>
