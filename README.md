@@ -2,10 +2,6 @@
 
 ### Rule-Based Crime Investigation System
 
-\<p align="center">   \<strong>An Explainable AI-Based Suspect Analysis System\</strong> \</p>
-
-\<p align="center">   \<a href="[https://github.com/qamaruzaman1074/Infera-AI](https://github.com/qamaruzaman1074/Infera-AI)">GitHub Repository\</a> \</p>
-
 ## 📌 Overview
 
 **Infera AI** is a university-level Artificial Intelligence project designed to analyze suspects in a fictional crime investigation using logical reasoning and predefined rules.
@@ -170,9 +166,4 @@ The system does not predict or prove criminal guilt and does not provide legal f
 | Reasoning Engine | SWI-Prolog                                                         |
 | Repository       | [GitHub - Infera AI](https://github.com/qamaruzaman1074/Infera-AI) |
 
----
 
-\<p align="center">
-&#x20; \<strong>Infera AI\</strong>\<br>
-&#x20; Explainable Reasoning for Fictional Crime Investigation
-\</p>
